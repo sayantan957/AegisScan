@@ -1,0 +1,39 @@
+<section class="auth-context" aria-label="AegisScan assessment preview">
+  <div class="auth-context-header">
+    <div class="auth-signature">
+      <span class="auth-status-dot" aria-hidden="true"></span>
+      <span>127.0.0.1:5001 &middot; 6 modules</span>
+    </div>
+    <h1 class="auth-context-title">Non-destructive audits with verified fixes</h1>
+    <p class="auth-context-lead">
+      Inspect authorized targets across OWASP Top 10 checks and export user-isolated PDF reports
+    </p>
+  </div>
+
+  <div class="auth-preview-card">
+    <div class="auth-preview-top">
+      <span class="auth-preview-route">GET /search?q=aegis'test</span>
+      <span class="auth-preview-status">HTTP 500 &middot; Critical</span>
+    </div>
+
+    <div class="auth-preview-finding">
+      <div class="auth-preview-finding-title">Confirmed SQL Injection (Database Error Disclosure)</div>
+      <div class="auth-preview-finding-meta">A03:2021 &middot; Critical &middot; sqlite3.OperationalError</div>
+    </div>
+
+    <pre class="auth-preview-code"><code><span class="code-ok"># Parameterized query mitigation</span>
+cursor.execute(
+    "SELECT id, name FROM products WHERE name LIKE ?",
+    (f"%{search_term}%",),
+)</code></pre>
+
+    <div class="auth-preview-modules" aria-label="Detection modules">
+      <div class="auth-module-item is-active"><span class="auth-module-dot" aria-hidden="true"></span>sqli</div>
+      <div class="auth-module-item"><span class="auth-module-dot" aria-hidden="true"></span>xss</div>
+      <div class="auth-module-item"><span class="auth-module-dot" aria-hidden="true"></span>csrf</div>
+      <div class="auth-module-item"><span class="auth-module-dot" aria-hidden="true"></span>headers</div>
+      <div class="auth-module-item"><span class="auth-module-dot" aria-hidden="true"></span>auth</div>
+      <div class="auth-module-item"><span class="auth-module-dot" aria-hidden="true"></span>info</div>
+    </div>
+  </div>
+</section>

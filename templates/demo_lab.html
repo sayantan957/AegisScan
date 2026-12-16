@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Local Demo Lab | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="text-white fw-bold mb-1">
+      <i class="fa-solid fa-flask text-info me-2"></i>Local Vulnerable vs. Hardened Demo Lab
+    </h2>
+    <p class="small text-secondary mb-0">
+      Controlled localhost targets demonstrating vulnerability detection before mitigation and verification after applying fixes.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="POST" action="{{ url_for('demo_lab_action') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="start">
+      <button type="submit" class="btn btn-cyber">
+        <i class="fa-solid fa-power-off me-1"></i> Start Demo Servers
+      </button>
+    </form>
+    <form method="POST" action="{{ url_for('demo_lab_action') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="stop">
+      <button type="submit" class="btn btn-outline-danger">
+        <i class="fa-solid fa-stop me-1"></i> Stop Servers
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Vulnerable App Card -->
+  <div class="col-lg-6">
+    <div class="soc-card h-100 border-warning border-opacity-50">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-warning fw-bold mb-0">Vulnerable Demo Application</h4>
+        {% if demo_status.vulnerable.running %}
+          <span class="badge-sev badge-confirmed">Running on :{{ demo_status.vulnerable.port }}</span>
+        {% else %}
+          <span class="badge-sev badge-informational">Stopped</span>
+        {% endif %}
+      </div>
+      <p class="small text-secondary">
+        URL: <code>{{ demo_status.vulnerable.url }}</code> (Localhost only)
+      </p>
+      <ul class="small text-light ps-3 mb-4 d-grid gap-1">
+        <li><code>/search?q=...</code> &mdash; Unparameterized SQL query (SQLi error disclosure)</li>
+        <li><code>/greet?name=...</code> &mdash; Unencoded HTML reflection (Reflected XSS)</li>
+        <li><code>/feedback</code> &mdash; State-changing POST form without CSRF token</li>
+        <li>Headers &amp; Cookies &mdash; Missing CSP/XCTO/XFO, leaky Server banner, no HttpOnly/SameSite</li>
+        <li><code>/debug</code> &mdash; Exposed internal configuration endpoint</li>
+      </ul>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{{ url_for('demo_lab_action') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="scan_vulnerable">
+          <button type="submit" class="btn btn-warning text-dark fw-semibold">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Scan Vulnerable App
+          </button>
+        </form>
+        <a href="{{ demo_status.vulnerable.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm align-self-center">
+          Open Local App <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hardened App Card -->
+  <div class="col-lg-6">
+    <div class="soc-card h-100 border-success border-opacity-50">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-success fw-bold mb-0">Hardened Demo Application</h4>
+        {% if demo_status.secure.running %}
+          <span class="badge-sev badge-confirmed">Running on :{{ demo_status.secure.port }}</span>
+        {% else %}
+          <span class="badge-sev badge-informational">Stopped</span>
+        {% endif %}
+      </div>
+      <p class="small text-secondary">
+        URL: <code>{{ demo_status.secure.url }}</code> (Localhost only)
+      </p>
+      <ul class="small text-light ps-3 mb-4 d-grid gap-1">
+        <li><code>/search?q=...</code> &mdash; Parameterized SQL query with bound parameters</li>
+        <li><code>/greet?name=...</code> &mdash; Jinja2 auto-escaping &amp; MarkupSafe HTML encoding</li>
+        <li><code>/feedback</code> &mdash; Per-session cryptographic anti-CSRF token validation</li>
+        <li>Headers &amp; Cookies &mdash; Full OWASP headers + HttpOnly, SameSite=Lax, Secure flags</li>
+        <li><code>/debug</code> &mdash; Disabled (returns HTTP 404)</li>
+      </ul>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{{ url_for('demo_lab_action') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="scan_secure">
+          <button type="submit" class="btn btn-cyber">
+            <i class="fa-solid fa-shield-check me-1"></i> Scan Hardened App
+          </button>
+        </form>
+        <a href="{{ demo_status.secure.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm align-self-center">
+          Open Local App <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Side-by-Side Comparison -->
+<div class="soc-card">
+  <h5 class="text-white fw-semibold mb-3">
+    <i class="fa-solid fa-scale-balanced text-info me-2"></i>Before vs. After Mitigation Comparison
+  </h5>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="p-3 rounded bg-dark bg-opacity-50 border border-warning border-opacity-25">
+        <div class="small text-warning fw-semibold mb-2">Latest Vulnerable App Scan</div>
+        {% if latest_vuln_scan %}
+          <div class="fs-4 fw-bold text-white">{{ latest_vuln_scan.total_vulnerabilities }} Findings</div>
+          <div class="small text-secondary mb-2">
+            High: {{ latest_vuln_scan.high_count }} &bull;
+            Medium: {{ latest_vuln_scan.medium_count }} &bull;
+            Low: {{ latest_vuln_scan.low_count }} &bull;
+            Passed Checks: {{ latest_vuln_scan.checks_passed }}
+          </div>
+          <a href="{{ url_for('scan_results', scan_id=latest_vuln_scan.id) }}" class="btn btn-sm btn-outline-warning">View Scan #{{ latest_vuln_scan.id }}</a>
+        {% else %}
+          <p class="small text-secondary mb-0">No scan executed against the vulnerable demo app yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="p-3 rounded bg-dark bg-opacity-50 border border-success border-opacity-25">
+        <div class="small text-success fw-semibold mb-2">Latest Hardened App Scan</div>
+        {% if latest_sec_scan %}
+          <div class="fs-4 fw-bold text-white">{{ latest_sec_scan.total_vulnerabilities }} Findings</div>
+          <div class="small text-secondary mb-2">
+            High: {{ latest_sec_scan.high_count }} &bull;
+            Medium: {{ latest_sec_scan.medium_count }} &bull;
+            Low: {{ latest_sec_scan.low_count }} &bull;
+            Passed Checks: <strong class="text-success">{{ latest_sec_scan.checks_passed }}</strong>
+          </div>
+          <a href="{{ url_for('scan_results', scan_id=latest_sec_scan.id) }}" class="btn btn-sm btn-outline-success">View Scan #{{ latest_sec_scan.id }}</a>
+        {% else %}
+          <p class="small text-secondary mb-0">No scan executed against the hardened demo app yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

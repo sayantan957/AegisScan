@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Scan Progress #{{ scan.id }} | AegisScan{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-lg-8">
+    <div class="soc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="text-white fw-bold mb-1">Assessment in Progress — Scan #{{ scan.id }}</h3>
+          <div class="small text-info text-break">{{ scan.target_url }}</div>
+        </div>
+        <span id="scanStatusBadge" class="badge-sev badge-low">{{ scan.scan_status|upper }}</span>
+      </div>
+
+      <div class="progress mb-3" style="height: 22px; background-color: #060d18;">
+        <div id="scanProgressBar"
+             class="progress-bar progress-bar-striped progress-bar-animated bg-info fw-semibold"
+             role="progressbar"
+             style="width: {{ scan.progress_percent }}%;"
+             aria-valuenow="{{ scan.progress_percent }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+          {{ scan.progress_percent }}%
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between small text-secondary mb-4">
+        <span id="scanStageText">Stage: {{ scan.current_stage }}</span>
+        <span id="scanStatsText">Pages: {{ scan.pages_crawled }} &bull; Forms: {{ scan.forms_found }}</span>
+      </div>
+
+      <div id="scanErrorBox" class="alert alert-danger d-none"></div>
+
+      <div class="d-flex gap-2">
+        <a id="viewResultsBtn" href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn btn-cyber d-none">
+          View Assessment Results &rarr;
+        </a>
+        <a href="{{ url_for('scan_history') }}" class="btn btn-outline-light">Scan History</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  const statusUrl = "{{ url_for('api_scan_status', scan_id=scan.id) }}";
+  const bar = document.getElementById("scanProgressBar");
+  const stageEl = document.getElementById("scanStageText");
+  const statsEl = document.getElementById("scanStatsText");
+  const badgeEl = document.getElementById("scanStatusBadge");
+  const errBox = document.getElementById("scanErrorBox");
+  const resultsBtn = document.getElementById("viewResultsBtn");
+
+  async function pollStatus() {
+    try {
+      const res = await fetch(statusUrl, { headers: { "Accept": "application/json" } });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      bar.style.width = data.progress + "%";
+      bar.setAttribute("aria-valuenow", data.progress);
+      bar.textContent = data.progress + "%";
+      stageEl.textContent = "Stage: " + data.stage;
+      statsEl.textContent = `Pages: ${data.pages_crawled} • Forms: ${data.forms_found} • Findings: ${data.total_vulnerabilities}`;
+      badgeEl.textContent = data.status.toUpperCase();
+
+      if (data.status === "completed") {
+        bar.classList.remove("progress-bar-animated", "bg-info");
+        bar.classList.add("bg-success");
+        badgeEl.className = "badge-sev badge-confirmed";
+        resultsBtn.classList.remove("d-none");
+        window.location.href = data.results_url;
+        return;
+      }
+
+      if (data.status === "failed") {
+        bar.classList.remove("progress-bar-animated", "bg-info");
+        bar.classList.add("bg-danger");
+        badgeEl.className = "badge-sev badge-critical";
+        errBox.textContent = data.error_message || "Scan failed.";
+        errBox.classList.remove("d-none");
+        resultsBtn.classList.remove("d-none");
+        return;
+      }
+
+      setTimeout(pollStatus, 700);
+    } catch (e) {
+      setTimeout(pollStatus, 1200);
+    }
+  }
+
+  pollStatus();
+})();
+</script>
+{% endblock %}

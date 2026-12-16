@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}500 Internal Error | AegisScan{% endblock %}
+{% block content %}
+<div class="soc-card p-5 text-center">
+  <h1 class="display-5 text-warning fw-bold">500 — Unexpected Server Error</h1>
+  <p class="text-secondary">An internal error occurred. Diagnostic details are suppressed for security.</p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-cyber">Return to Dashboard</a>
+</div>
+{% endblock %}
+{% block public_content %}
+<div class="soc-card p-5 text-center">
+  <h1 class="display-5 text-warning fw-bold">500 — Unexpected Server Error</h1>
+  <p class="text-secondary">An internal error occurred. Diagnostic details are suppressed for security.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-cyber">Return Home</a>
+</div>
+{% endblock %}

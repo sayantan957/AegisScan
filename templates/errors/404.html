@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found | AegisScan{% endblock %}
+{% block content %}
+<div class="soc-card p-5 text-center">
+  <h1 class="display-5 text-info fw-bold">404 — Page Not Found</h1>
+  <p class="text-secondary">The requested assessment resource could not be located.</p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-cyber">Return to Dashboard</a>
+</div>
+{% endblock %}
+{% block public_content %}
+<div class="soc-card p-5 text-center">
+  <h1 class="display-5 text-info fw-bold">404 — Page Not Found</h1>
+  <p class="text-secondary">The requested page could not be located.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-cyber">Return Home</a>
+</div>
+{% endblock %}

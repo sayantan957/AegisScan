@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}New Vulnerability Scan | AegisScan{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="soc-card p-4">
+      <h3 class="text-white fw-bold mb-1">
+        <i class="fa-solid fa-crosshairs text-info me-2"></i>New Authorized Vulnerability Scan
+      </h3>
+      <p class="small text-secondary mb-4">
+        Configure target scope and defensive detection modules. Scan authorized public websites
+        or local Demo Lab targets with SSRF protection enabled.
+      </p>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.target_url.label(class="form-label text-light fw-semibold") }}
+          {{ form.target_url(class="form-control form-control-lg", id="targetUrlInput", placeholder="https://example.com or http://127.0.0.1:5001/") }}
+          {% for err in form.target_url.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+          <div class="form-text text-secondary">
+            Permitted targets: Authorized public <code>http://</code>/<code>https://</code> websites
+            {% if allow_localhost_targets %}, <code>127.0.0.1</code> / <code>localhost</code>{% endif %}
+            {% if authorized_targets %}, and configured lab targets ({{ authorized_targets|join(', ') }}){% endif %}.
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            {{ form.max_depth.label(class="form-label text-light small") }}
+            {{ form.max_depth(class="form-control") }}
+            {% for err in form.max_depth.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.max_pages.label(class="form-label text-light small") }}
+            {{ form.max_pages(class="form-control") }}
+            {% for err in form.max_pages.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-light small fw-semibold">Security Assessment Modules</label>
+          <div class="row g-2">
+            {% for subfield in form.modules %}
+            <div class="col-md-6">
+              <div class="form-check p-2 rounded border border-secondary border-opacity-25 bg-dark bg-opacity-25">
+                {{ subfield(class="form-check-input ms-0 me-2") }}
+                {{ subfield.label(class="form-check-label small text-light") }}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <details class="mb-3 p-3 rounded border border-secondary border-opacity-25 bg-dark bg-opacity-25">
+          <summary class="small fw-semibold text-info" style="cursor: pointer;">
+            <i class="fa-solid fa-key me-1"></i> Authenticated Scan Options (Optional — for apps behind a login page like DVWA)
+          </summary>
+          <div class="mt-3 d-grid gap-3">
+            <div>
+              {{ form.auth_cookie.label(class="form-label text-light small") }}
+              {{ form.auth_cookie(class="form-control", placeholder="PHPSESSID=...; security=low") }}
+              <div class="form-text text-secondary">Paste your active session Cookie header, OR supply login form credentials below.</div>
+            </div>
+            <div>
+              {{ form.auth_header.label(class="form-label text-light small") }}
+              {{ form.auth_header(class="form-control", placeholder="Bearer <token>") }}
+            </div>
+            <div class="row g-2">
+              <div class="col-md-4">
+                {{ form.login_url.label(class="form-label text-light small") }}
+                {{ form.login_url(class="form-control", placeholder="http://127.8.0.1/login.php") }}
+              </div>
+              <div class="col-md-4">
+                {{ form.login_username.label(class="form-label text-light small") }}
+                {{ form.login_username(class="form-control", placeholder="admin") }}
+              </div>
+              <div class="col-md-4">
+                {{ form.login_password.label(class="form-label text-light small") }}
+                {{ form.login_password(class="form-control", placeholder="Password") }}
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="mb-4 p-3 rounded border border-info border-opacity-25 bg-dark bg-opacity-50">
+          <div class="form-check">
+            {{ form.authorized(class="form-check-input") }}
+            {{ form.authorized.label(class="form-check-label small text-light") }}
+          </div>
+          {% for err in form.authorized.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-cyber btn-lg") }}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="soc-card mb-3">
+      <h5 class="text-info fw-semibold mb-2">
+        <i class="fa-solid fa-shield-cat me-2"></i>SSRF &amp; Safety Guardrails
+      </h5>
+      <ul class="small text-secondary ps-3 mb-0 d-grid gap-2">
+        <li>Public websites and localhost lab targets are scanned non-destructively after authorization confirmation.</li>
+        <li>Unauthorized private LAN IPs (<code>10.x</code>, <code>172.16.x</code>, <code>192.168.x</code>), cloud metadata (<code>169.254.169.254</code>), and link-local ranges are blocked.</li>
+        <li>DNS resolution and redirect hops are re-verified on every request to prevent SSRF and DNS rebinding.</li>
+        <li>Probes are strictly non-destructive (no exploit chains, no brute force, no state-changing POSTs).</li>
+      </ul>
+    </div>
+
+    {% if demo_lab_enabled %}
+    <div class="soc-card">
+      <h5 class="text-success fw-semibold mb-2">
+        <i class="fa-solid fa-flask me-2"></i>Quick-Fill Local Lab Targets
+      </h5>
+      <p class="small text-secondary mb-3">
+        Use the built-in Demo Lab URLs to test vulnerable vs. mitigated endpoints:
+      </p>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-outline-warning btn-sm quick-fill-btn" data-url="{{ demo_status.vulnerable.url }}">
+          Fill Vulnerable Demo ({{ demo_status.vulnerable.url }})
+        </button>
+        <button type="button" class="btn btn-outline-success btn-sm quick-fill-btn" data-url="{{ demo_status.secure.url }}">
+          Fill Hardened Demo ({{ demo_status.secure.url }})
+        </button>
+        <a href="{{ url_for('demo_lab') }}" class="btn btn-outline-cyber btn-sm">
+          Manage Demo Lab Servers &rarr;
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.quick-fill-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const input = document.getElementById('targetUrlInput');
+    if (input) {
+      input.value = btn.getAttribute('data-url');
+    }
+  });
+});
+</script>
+{% endblock %}

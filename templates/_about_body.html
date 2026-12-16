@@ -1,0 +1,33 @@
+<div class="soc-card p-4 mb-4">
+  <h2 class="text-white fw-bold mb-2">Automated Detection and Mitigation of Common Web Application Vulnerabilities</h2>
+  <p class="text-secondary mb-3">
+    AegisScan is an academic and defensive cybersecurity platform designed to detect common OWASP Top 10
+    web application weaknesses across authorized websites and local lab environments, classify findings
+    by severity and confidence, recommend verified code-level mitigations, and export audit-ready PDF reports.
+  </p>
+  <div class="row g-3 mt-2">
+    <div class="col-md-6">
+      <div class="p-3 rounded bg-dark bg-opacity-50 border border-info border-opacity-25 h-100">
+        <h6 class="text-info fw-semibold">Core Architecture Modules</h6>
+        <ul class="small text-secondary mb-0 ps-3 d-grid gap-1">
+          <li><strong>Auth &amp; Access Control:</strong> Werkzeug password hashing, Flask-Login sessions, user-scoped scan isolation.</li>
+          <li><strong>Target Validator:</strong> Allowlist enforcement, DNS/IP verification, metadata/SSRF and redirect protection.</li>
+          <li><strong>Crawler &amp; Scanner Engine:</strong> 6 modular analyzers (SQLi, XSS, CSRF, Headers, Auth/Cookies, Info Exposure).</li>
+          <li><strong>Mitigation Engine:</strong> OWASP guidance, impact analysis, and secure coding examples.</li>
+          <li><strong>PDF Reporter:</strong> ReportLab formatted assessment documents with severity distribution tables.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 rounded bg-dark bg-opacity-50 border border-success border-opacity-25 h-100">
+        <h6 class="text-success fw-semibold">Ethical &amp; Defensive Boundaries</h6>
+        <ul class="small text-secondary mb-0 ps-3 d-grid gap-1">
+          <li>Permits authorized public websites and localhost lab targets while blocking private LAN/SSRF metadata ranges.</li>
+          <li>Non-destructive probes (never executes exploit chains, brute-force attacks, or data exfiltration).</li>
+          <li>Distinguishes confirmed error/attribute findings from potential heuristic indicators.</li>
+          <li>Never claims automated external patching; provides verified fixes inside the local Demo Lab.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

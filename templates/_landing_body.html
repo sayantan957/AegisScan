@@ -1,0 +1,85 @@
+<div class="py-3">
+  <div class="soc-card p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge-sev badge-confirmed mb-3">
+          <i class="fa-solid fa-lock me-1"></i> OWASP-Aligned Defensive Security Platform
+        </span>
+        <h1 class="display-6 fw-bold text-white mb-3">
+          Automated Detection and Mitigation of Common Web Application Vulnerabilities
+        </h1>
+        <p class="lead text-secondary mb-4">
+          AegisScan audits authorized websites and local lab web applications for SQL injection indicators,
+          reflected XSS, missing anti-CSRF protections, security header misconfigurations, insecure session
+          cookies, and information disclosure — paired with concrete code-level mitigations and PDF reports.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-cyber btn-lg px-4">
+              <i class="fa-solid fa-gauge-high me-2"></i> Open SOC Dashboard
+            </a>
+            <a href="{{ url_for('new_scan') }}" class="btn btn-outline-cyber btn-lg px-4">
+              <i class="fa-solid fa-crosshairs me-2"></i> New Scan
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-cyber btn-lg px-4">
+              <i class="fa-solid fa-user-plus me-2"></i> Get Started
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-cyber btn-lg px-4">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> Analyst Login
+            </a>
+          {% endif %}
+          <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">
+            Architecture &amp; Scope
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="soc-card bg-dark bg-opacity-50 p-3">
+          <div class="small text-info fw-semibold mb-2">
+            <i class="fa-solid fa-terminal me-1"></i> Defensive Assessment Pipeline
+          </div>
+          <ul class="list-unstyled small text-secondary mb-0 d-grid gap-2">
+            <li><i class="fa-solid fa-check text-success me-2"></i> Strict Allowlist &amp; SSRF Protection</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Same-Origin Crawler &amp; Form Extractor</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> 6 Modular Vulnerability Scanners</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Severity &amp; Confidence Classification</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Automated Mitigation &amp; Code Fixes</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> ReportLab PDF Security Reports</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Vulnerable vs. Hardened Local Lab</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="soc-card h-100">
+        <h5 class="text-info"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Modular Detection</h5>
+        <p class="small text-secondary mb-0">
+          Dedicated non-destructive analyzers check SQL error disclosure, unencoded reflection,
+          CSRF tokens, HTTP security headers, cookie attributes, and debug trace leaks.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="soc-card h-100">
+        <h5 class="text-success"><i class="fa-solid fa-wrench me-2"></i>Actionable Mitigations</h5>
+        <p class="small text-secondary mb-0">
+          Every finding links directly to technical impact analysis, step-by-step remediation
+          instructions, secure Python/Flask code examples, and OWASP references.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="soc-card h-100">
+        <h5 class="text-warning"><i class="fa-solid fa-flask me-2"></i>Vulnerable vs. Secure Lab</h5>
+        <p class="small text-secondary mb-0">
+          Built-in local demonstration applications let you run live comparisons showing
+          vulnerabilities detected before mitigation and checks passing after remediation.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Scan History | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="text-white fw-bold mb-1">Scan History</h2>
+    <p class="small text-secondary mb-0">Authorized assessment records belonging strictly to your account.</p>
+  </div>
+  <a href="{{ url_for('new_scan') }}" class="btn btn-cyber">
+    <i class="fa-solid fa-plus me-1"></i> New Scan
+  </a>
+</div>
+
+<div class="soc-card">
+  {% if scans %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Target URL</th>
+          <th>Date (UTC)</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th>Severity Counts (C/H/M/L/I)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td class="fw-semibold text-info">#{{ scan.id }}</td>
+          <td class="small text-break">{{ scan.target_url }}</td>
+          <td class="small text-secondary">{{ scan.started_at.strftime('%Y-%m-%d %H:%M') if scan.started_at else 'N/A' }}</td>
+          <td class="small text-secondary">{{ scan.duration_formatted }}</td>
+          <td>
+            {% if scan.scan_status == 'completed' %}
+              <span class="badge-sev badge-confirmed">Completed</span>
+            {% elif scan.scan_status == 'failed' %}
+              <span class="badge-sev badge-critical">Failed</span>
+            {% else %}
+              <span class="badge-sev badge-low">{{ scan.scan_status|capitalize }}</span>
+            {% endif %}
+          </td>
+          <td class="small">
+            <span class="badge-sev badge-critical">{{ scan.critical_count }}</span>
+            <span class="badge-sev badge-high">{{ scan.high_count }}</span>
+            <span class="badge-sev badge-medium">{{ scan.medium_count }}</span>
+            <span class="badge-sev badge-low">{{ scan.low_count }}</span>
+            <span class="badge-sev badge-informational">{{ scan.info_count }}</span>
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-cyber">Report</a>
+              {% if scan.scan_status == 'completed' %}
+              <a href="{{ url_for('download_scan_pdf', scan_id=scan.id) }}" class="btn btn-sm btn-outline-light" title="Download PDF">
+                <i class="fa-solid fa-file-pdf"></i>
+              </a>
+              {% endif %}
+              <form method="POST" action="{{ url_for('delete_scan', scan_id=scan.id) }}" class="d-inline" onsubmit="return confirm('Delete scan #{{ scan.id }} permanently?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Scan">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-secondary">
+    No scan history found yet. Start your first scan from <a href="{{ url_for('new_scan') }}">New Scan</a>.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

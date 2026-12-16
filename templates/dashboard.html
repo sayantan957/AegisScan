@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}SOC Dashboard | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="text-white fw-bold mb-1">Security Operations Dashboard</h2>
+    <p class="text-secondary small mb-0">Real-time posture overview across your authorized web assessments.</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if demo_lab_enabled %}
+    <a href="{{ url_for('demo_lab') }}" class="btn btn-outline-cyber">
+      <i class="fa-solid fa-flask me-1"></i> Demo Lab
+    </a>
+    {% endif %}
+    <a href="{{ url_for('new_scan') }}" class="btn btn-cyber">
+      <i class="fa-solid fa-crosshairs me-1"></i> New Vulnerability Scan
+    </a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3 col-xl-3">
+    <div class="soc-card kpi-card">
+      <div class="kpi-label">Total Scans</div>
+      <div class="kpi-value text-info">{{ total_scans }}</div>
+      <small class="text-secondary">Authorized assessments</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-3">
+    <div class="soc-card kpi-card">
+      <div class="kpi-label">Total Findings</div>
+      <div class="kpi-value text-warning">{{ total_vulns }}</div>
+      <small class="text-secondary">Across all user scans</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-3">
+    <div class="soc-card kpi-card">
+      <div class="kpi-label">Critical / High</div>
+      <div class="kpi-value text-danger">{{ critical_total + high_total }}</div>
+      <small class="text-secondary">{{ critical_total }} Critical &bull; {{ high_total }} High</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-xl-3">
+    <div class="soc-card kpi-card">
+      <div class="kpi-label">Secure Checks Passed</div>
+      <div class="kpi-value text-success">{{ passed_total }}</div>
+      <small class="text-secondary">Verified defensive controls</small>
+    </div>
+  </div>
+</div>
+
+<!-- Severity Breakdown Strip -->
+<div class="row g-2 mb-4">
+  <div class="col"><div class="soc-card py-2 px-3 d-flex justify-content-between align-items-center"><span class="badge-sev badge-critical">Critical</span><strong class="fs-5 text-white">{{ critical_total }}</strong></div></div>
+  <div class="col"><div class="soc-card py-2 px-3 d-flex justify-content-between align-items-center"><span class="badge-sev badge-high">High</span><strong class="fs-5 text-white">{{ high_total }}</strong></div></div>
+  <div class="col"><div class="soc-card py-2 px-3 d-flex justify-content-between align-items-center"><span class="badge-sev badge-medium">Medium</span><strong class="fs-5 text-white">{{ medium_total }}</strong></div></div>
+  <div class="col"><div class="soc-card py-2 px-3 d-flex justify-content-between align-items-center"><span class="badge-sev badge-low">Low</span><strong class="fs-5 text-white">{{ low_total }}</strong></div></div>
+  <div class="col"><div class="soc-card py-2 px-3 d-flex justify-content-between align-items-center"><span class="badge-sev badge-informational">Info</span><strong class="fs-5 text-white">{{ info_total }}</strong></div></div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="soc-card h-100">
+      <h6 class="text-info fw-semibold mb-3">
+        <i class="fa-solid fa-chart-pie me-2"></i>Vulnerability Distribution
+      </h6>
+      <div style="height: 250px;">
+        <canvas id="categoryPieChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="soc-card h-100">
+      <h6 class="text-info fw-semibold mb-3">
+        <i class="fa-solid fa-chart-bar me-2"></i>Severity Distribution
+      </h6>
+      <div style="height: 250px;">
+        <canvas id="severityBarChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="soc-card h-100">
+      <h6 class="text-info fw-semibold mb-3">
+        <i class="fa-solid fa-chart-line me-2"></i>Scan Activity Trend
+      </h6>
+      <div style="height: 250px;">
+        <canvas id="scanActivityChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Scan Activity Table -->
+<div class="soc-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="text-white fw-semibold mb-0">
+      <i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Recent Scan Activity
+    </h5>
+    <a href="{{ url_for('scan_history') }}" class="small text-info">View full history &rarr;</a>
+  </div>
+
+  {% if recent_scans %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>Scan ID</th>
+          <th>Target URL</th>
+          <th>Status</th>
+          <th>Findings</th>
+          <th>Passed Checks</th>
+          <th>Duration</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in recent_scans %}
+        <tr>
+          <td class="fw-semibold text-info">#{{ scan.id }}</td>
+          <td class="text-break">{{ scan.target_url }}</td>
+          <td>
+            {% if scan.scan_status == 'completed' %}
+              <span class="badge-sev badge-confirmed">Completed</span>
+            {% elif scan.scan_status == 'failed' %}
+              <span class="badge-sev badge-critical">Failed</span>
+            {% else %}
+              <span class="badge-sev badge-low">{{ scan.scan_status|capitalize }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge-sev badge-high">{{ scan.total_vulnerabilities }}</span>
+          </td>
+          <td class="text-success fw-semibold">{{ scan.checks_passed }}</td>
+          <td class="small text-secondary">{{ scan.duration_formatted }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-cyber">Results</a>
+              {% if scan.scan_status == 'completed' %}
+              <a href="{{ url_for('download_scan_pdf', scan_id=scan.id) }}" class="btn btn-sm btn-outline-light">
+                <i class="fa-solid fa-file-pdf"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-secondary">
+    <p class="mb-2">No scans have been performed yet.</p>
+    {% if demo_lab_enabled %}
+    <a href="{{ url_for('demo_lab') }}" class="btn btn-sm btn-cyber">Launch Demo Lab Comparison</a>
+    {% else %}
+    <a href="{{ url_for('new_scan') }}" class="btn btn-sm btn-cyber">Start First Vulnerability Scan</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script id="aegis-chart-data" type="application/json">{{ chart_payload|tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Sign in | AegisScan{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block public_content %}
+<div class="auth-split">
+  {% include "_auth_preview.html" %}
+
+  <section class="auth-card" aria-labelledby="login-heading">
+    <div class="auth-card-header">
+      <h2 id="login-heading" class="auth-card-title">Sign in to AegisScan</h2>
+      <p class="auth-card-subtitle">Access your scan queue, findings, and PDF reports</p>
+    </div>
+
+    <form method="POST" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="auth-field">
+        {{ form.email.label(class="auth-label") }}
+        {{ form.email(
+          class="auth-input",
+          type="email",
+          autocomplete="email",
+          placeholder="name@domain.com",
+          **{"aria-invalid": "true" if form.email.errors else "false"}
+        ) }}
+        {% for err in form.email.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-field">
+        {{ form.password.label(class="auth-label") }}
+        <div class="auth-input-wrap">
+          {{ form.password(
+            class="auth-input auth-input-has-toggle",
+            autocomplete="current-password",
+            placeholder="Password",
+            **{"aria-invalid": "true" if form.password.errors else "false"}
+          ) }}
+          <button type="button" class="auth-toggle-pw" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        {% for err in form.password.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-actions">
+        {{ form.submit(class="auth-btn-primary") }}
+      </div>
+    </form>
+
+    <div class="auth-card-footer">
+      <span>No account yet</span>
+      <a class="auth-switch-link" href="{{ url_for('auth.register') }}">Create account</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% include "_auth_scripts.html" %}
+{% endblock %}

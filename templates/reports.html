@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}PDF Security Reports | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="text-white fw-bold mb-1">Security Assessment PDF Reports</h2>
+    <p class="small text-secondary mb-0">Download structured ReportLab PDF reports for completed assessments.</p>
+  </div>
+</div>
+
+<div class="soc-card">
+  {% if scans %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>Report ID</th>
+          <th>Target URL</th>
+          <th>Completed (UTC)</th>
+          <th>Total Findings</th>
+          <th>Checks Passed</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td class="fw-semibold text-info">AEGIS-RPT-{{ "%05d"|format(scan.id) }}</td>
+          <td class="small text-break">{{ scan.target_url }}</td>
+          <td class="small text-secondary">{{ scan.completed_at.strftime('%Y-%m-%d %H:%M') if scan.completed_at else 'N/A' }}</td>
+          <td><span class="badge-sev badge-high">{{ scan.total_vulnerabilities }}</span></td>
+          <td class="text-success fw-semibold">{{ scan.checks_passed }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('download_scan_pdf', scan_id=scan.id) }}" class="btn btn-sm btn-cyber">
+                <i class="fa-solid fa-download me-1"></i> Download PDF
+              </a>
+              <a href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-cyber">
+                View Web Report
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-secondary">
+    No completed scans available for PDF export yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

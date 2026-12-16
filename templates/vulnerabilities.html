@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Vulnerabilities Explorer | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="text-white fw-bold mb-1">Vulnerabilities Explorer</h2>
+    <p class="small text-secondary mb-0">All security findings detected across your authorized scans.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('vulnerabilities_list') }}" class="btn btn-sm {% if not sev_filter %}btn-cyber{% else %}btn-outline-light{% endif %}">All</a>
+    {% for sev in ['Critical', 'High', 'Medium', 'Low', 'Informational'] %}
+      <a href="{{ url_for('vulnerabilities_list', severity=sev) }}" class="btn btn-sm {% if sev_filter == sev %}btn-cyber{% else %}btn-outline-light{% endif %}">{{ sev }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="soc-card">
+  {% if vulnerabilities %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>Scan</th>
+          <th>Vulnerability</th>
+          <th>Severity</th>
+          <th>Confidence</th>
+          <th>Affected Endpoint</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vuln in vulnerabilities %}
+        <tr>
+          <td><a href="{{ url_for('scan_results', scan_id=vuln.scan_id) }}">#{{ vuln.scan_id }}</a></td>
+          <td class="fw-semibold text-white">{{ vuln.vulnerability_name }}</td>
+          <td><span class="badge-sev badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span></td>
+          <td class="small text-info">{{ vuln.confidence }}</td>
+          <td class="small text-break">{{ vuln.affected_url }}</td>
+          <td>
+            <a href="{{ url_for('vulnerability_details', vuln_id=vuln.id) }}" class="btn btn-sm btn-outline-cyber">
+              Details &amp; Fix
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-secondary">
+    No vulnerabilities recorded matching your filter.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

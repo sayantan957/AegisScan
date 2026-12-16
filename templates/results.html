@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Scan Results #{{ scan.id }} | AegisScan{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="text-white fw-bold mb-1">Assessment Report — Scan #{{ scan.id }}</h2>
+    <div class="small text-info text-break">{{ scan.target_url }}</div>
+    <div class="small text-secondary mt-1">
+      Status: <strong>{{ scan.scan_status|upper }}</strong> &bull;
+      Duration: <strong>{{ scan.duration_formatted }}</strong> &bull;
+      Pages Crawled: <strong>{{ scan.pages_crawled }}</strong> &bull;
+      Forms Inspected: <strong>{{ scan.forms_found }}</strong>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('download_scan_pdf', scan_id=scan.id) }}" class="btn btn-cyber">
+      <i class="fa-solid fa-file-pdf me-1"></i> Download PDF Report
+    </a>
+    <a href="{{ url_for('new_scan', target=scan.target_url) }}" class="btn btn-outline-cyber">
+      <i class="fa-solid fa-rotate-right me-1"></i> Re-Scan Target
+    </a>
+  </div>
+</div>
+
+{% if scan.error_message %}
+<div class="alert alert-danger">
+  <strong>Scan Notice:</strong> {{ scan.error_message }}
+</div>
+{% endif %}
+
+<!-- Severity Cards -->
+<div class="row g-2 mb-4">
+  <div class="col"><a href="{{ url_for('scan_results', scan_id=scan.id, severity='Critical') }}" class="soc-card d-block py-2 px-3"><span class="badge-sev badge-critical">Critical</span> <strong class="float-end text-white">{{ scan.critical_count }}</strong></a></div>
+  <div class="col"><a href="{{ url_for('scan_results', scan_id=scan.id, severity='High') }}" class="soc-card d-block py-2 px-3"><span class="badge-sev badge-high">High</span> <strong class="float-end text-white">{{ scan.high_count }}</strong></a></div>
+  <div class="col"><a href="{{ url_for('scan_results', scan_id=scan.id, severity='Medium') }}" class="soc-card d-block py-2 px-3"><span class="badge-sev badge-medium">Medium</span> <strong class="float-end text-white">{{ scan.medium_count }}</strong></a></div>
+  <div class="col"><a href="{{ url_for('scan_results', scan_id=scan.id, severity='Low') }}" class="soc-card d-block py-2 px-3"><span class="badge-sev badge-low">Low</span> <strong class="float-end text-white">{{ scan.low_count }}</strong></a></div>
+  <div class="col"><a href="{{ url_for('scan_results', scan_id=scan.id, severity='Informational') }}" class="soc-card d-block py-2 px-3"><span class="badge-sev badge-informational">Info</span> <strong class="float-end text-white">{{ scan.info_count }}</strong></a></div>
+</div>
+
+{% if sev_filter %}
+<div class="mb-3">
+  <span class="small text-secondary me-2">Filtering by severity: <strong class="text-info">{{ sev_filter }}</strong></span>
+  <a href="{{ url_for('scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-light">Clear Filter</a>
+</div>
+{% endif %}
+
+<!-- Findings Table -->
+<div class="soc-card mb-4">
+  <h5 class="text-white fw-semibold mb-3">
+    <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Detected Vulnerabilities &amp; Indicators ({{ findings|length }})
+  </h5>
+
+  {% if findings %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>Vulnerability</th>
+          <th>Category</th>
+          <th>Severity</th>
+          <th>Confidence</th>
+          <th>Affected Endpoint</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vuln in findings %}
+        <tr>
+          <td class="fw-semibold text-white">{{ vuln.vulnerability_name }}</td>
+          <td class="small text-secondary">{{ vuln.category }}</td>
+          <td><span class="badge-sev badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span></td>
+          <td><span class="small text-info">{{ vuln.confidence }}</span></td>
+          <td class="small text-break">{{ vuln.affected_url }}</td>
+          <td>
+            <a href="{{ url_for('vulnerability_details', vuln_id=vuln.id) }}" class="btn btn-sm btn-outline-cyber">
+              Inspect &amp; Mitigate
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-success mb-0">
+    <i class="fa-solid fa-circle-check me-2"></i>
+    No vulnerabilities detected{% if sev_filter %} for severity {{ sev_filter }}{% endif %}.
+  </div>
+  {% endif %}
+</div>
+
+<!-- Passed Security Controls -->
+<div class="soc-card">
+  <h5 class="text-white fw-semibold mb-3">
+    <i class="fa-solid fa-shield-check text-success me-2"></i>Verified Security Checks Passed ({{ scan.passed_checks|length }})
+  </h5>
+  {% if scan.passed_checks %}
+  <div class="table-responsive">
+    <table class="table table-soc">
+      <thead>
+        <tr>
+          <th>Control</th>
+          <th>Observed Verification</th>
+          <th>Endpoint</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chk in scan.passed_checks %}
+        <tr>
+          <td class="text-success fw-semibold">{{ chk.name }}</td>
+          <td class="small text-light">{{ chk.detail }}</td>
+          <td class="small text-secondary text-break">{{ chk.url }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-secondary mb-0">No passing checks recorded for this scan.</p>
+  {% endif %}
+</div>
+{% endblock %}

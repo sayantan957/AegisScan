@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Create account | AegisScan{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block public_content %}
+<div class="auth-split">
+  {% include "_auth_preview.html" %}
+
+  <section class="auth-card" aria-labelledby="register-heading">
+    <div class="auth-card-header">
+      <h2 id="register-heading" class="auth-card-title">Create your account</h2>
+      <p class="auth-card-subtitle">Run non-destructive web audits with isolated scan history</p>
+    </div>
+
+    <form method="POST" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="auth-field">
+        {{ form.username.label(class="auth-label") }}
+        {{ form.username(
+          class="auth-input",
+          autocomplete="username",
+          placeholder="security_analyst",
+          **{"aria-invalid": "true" if form.username.errors else "false"}
+        ) }}
+        <div class="auth-hint">3–40 chars: letters, numbers, dots, underscores, or hyphens</div>
+        {% for err in form.username.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-field">
+        {{ form.email.label(class="auth-label") }}
+        {{ form.email(
+          class="auth-input",
+          type="email",
+          autocomplete="email",
+          placeholder="name@domain.com",
+          **{"aria-invalid": "true" if form.email.errors else "false"}
+        ) }}
+        {% for err in form.email.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-field">
+        {{ form.password.label(class="auth-label") }}
+        <div class="auth-input-wrap">
+          {{ form.password(
+            class="auth-input auth-input-has-toggle",
+            autocomplete="new-password",
+            placeholder="Minimum 8 characters",
+            **{"aria-invalid": "true" if form.password.errors else "false"}
+          ) }}
+          <button type="button" class="auth-toggle-pw" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        {% for err in form.password.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-field">
+        {{ form.confirm_password.label(class="auth-label") }}
+        <div class="auth-input-wrap">
+          {{ form.confirm_password(
+            class="auth-input auth-input-has-toggle",
+            autocomplete="new-password",
+            placeholder="Repeat password",
+            **{"aria-invalid": "true" if form.confirm_password.errors else "false"}
+          ) }}
+          <button type="button" class="auth-toggle-pw" data-toggle-password="confirm_password" aria-label="Show password" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        {% for err in form.confirm_password.errors %}
+          <div class="auth-error">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="auth-actions">
+        {{ form.submit(class="auth-btn-primary") }}
+      </div>
+    </form>
+
+    <div class="auth-card-footer">
+      <span>Already registered</span>
+      <a class="auth-switch-link" href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% include "_auth_scripts.html" %}
+{% endblock %}

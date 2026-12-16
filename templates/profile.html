@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Analyst Profile | AegisScan{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="soc-card p-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="soc-brand-icon" style="width:52px;height:52px;font-size:1.4rem;">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <h4 class="text-white fw-bold mb-0">{{ current_user.username }}</h4>
+          <span class="small text-info">{{ current_user.role }}</span>
+        </div>
+      </div>
+      <hr class="border-secondary border-opacity-25">
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-secondary">Email</dt>
+        <dd class="col-sm-8 text-light">{{ current_user.email }}</dd>
+        <dt class="col-sm-4 text-secondary">Member Since</dt>
+        <dd class="col-sm-8 text-light">{{ current_user.created_at.strftime('%Y-%m-%d') if current_user.created_at else 'N/A' }}</dd>
+        <dt class="col-sm-4 text-secondary">Total Scans</dt>
+        <dd class="col-sm-8 text-info fw-semibold">{{ total_scans }}</dd>
+        <dt class="col-sm-4 text-secondary">Total Findings</dt>
+        <dd class="col-sm-8 text-warning fw-semibold">{{ total_vulns }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="soc-card p-4">
+      <h4 class="text-white fw-bold mb-3">Change Account Password</h4>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.current_password.label(class="form-label small text-light") }}
+          {{ form.current_password(class="form-control") }}
+          {% for err in form.current_password.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.new_password.label(class="form-label small text-light") }}
+          {{ form.new_password(class="form-control") }}
+          {% for err in form.new_password.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-4">
+          {{ form.confirm_new_password.label(class="form-label small text-light") }}
+          {{ form.confirm_new_password(class="form-control") }}
+          {% for err in form.confirm_new_password.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-cyber") }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
